@@ -1,15 +1,7 @@
-NATIQ PWA - Mobile prototype
+NATIQ PWA - تحديث تجربة التعرف الأولية
 
-Files to upload together:
-- index.html
-- manifest.json
-- sw.js
-- icons folder
+في GitHub Pages، ارفع/استبدل الملفات الموجودة في جذر المستودع: index.html و sw.js و manifest.json و icon-192.png و icon-512.png و README.txt. هذا التحديث يحتوي نسخ الأيقونات في الجذر لتسهيل الرفع من الهاتف.
 
-Host the folder on HTTPS. Then open the URL in Chrome on Android.
-Install: Chrome menu (three dots) > Add to Home screen / Install app.
+ميزة جديدة: اختيار/التقاط صورة ثم تصنيف أولي تجريبي باستخدام نموذج CLIP في المتصفح. تنزيل النموذج أول مرة يحتاج اتصال إنترنت وقد يكون كبيرًا. الصورة نفسها لا تُرسل إلى خدمة خارجية في هذه النسخة، لكن المكتبة والنموذج يتم تحميلهما من CDN. النتائج تقريبية وغير مضمونة.
 
-Camera requires HTTPS and permission.
-Current scanning is a demonstration: landmark identification is not yet automatic.
-Story audio uses the device's built-in Arabic text-to-speech, where supported.
-Q&A is a small scripted demo, not an AI-connected assistant.
+المعالم التجريبية: برج خليفة، مسجد الشيخ زايد، متحف المستقبل، حي الفهيدي.

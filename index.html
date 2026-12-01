@@ -1,97 +1,18 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#102c28">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
-<title>NATIQ | ناطق</title>
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102c28"><title>NATIQ | ناطق</title>
 <style>
-:root{--bg:#0c1719;--panel:#132826;--panel2:#1b3531;--gold:#e2bd70;--mint:#c9e1d6;--muted:#9bb5ac;--blue:#59d9ed}
-*{box-sizing:border-box}
-body{margin:0;background:linear-gradient(160deg,#081316,#102522 55%,#081316);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#f4f7f4;min-height:100vh}
-.app{max-width:430px;margin:auto;min-height:100vh;padding:18px 18px 96px;position:relative}
-.top{display:flex;align-items:center;justify-content:space-between;margin:8px 0 24px}
-.logo{font-size:24px;letter-spacing:3px;font-weight:800;color:var(--gold)}
-.sublogo{font-size:11px;color:var(--muted);letter-spacing:1px}
-.round{border:1px solid #294641;background:#17332e;border-radius:50%;width:40px;height:40px;color:var(--mint);display:grid;place-items:center;font-size:18px}
-.intro h1{font-size:26px;margin:0 0 8px}.intro p{color:var(--muted);font-size:14px;margin:0 0 18px}
-.hero{height:310px;border-radius:24px;overflow:hidden;position:relative;background:linear-gradient(180deg,transparent 20%,rgba(4,15,15,.82)),url('https://images.unsplash.com/photo-1512456119373-6f7c4f6f3e2f?auto=format&fit=crop&w=1000&q=85') center 45%/cover;border:1px solid #294641}
-.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(130deg,rgba(13,47,40,.05),rgba(7,20,20,.4))}
-.hero-content{position:absolute;z-index:1;bottom:18px;right:18px;left:18px}
-.tag{font-size:12px;color:var(--gold);margin-bottom:6px}
-.hero h2{font-size:24px;margin:0 0 8px}.hero p{font-size:13px;color:#d5e4dd;margin:0 0 14px}
-.primary{border:0;border-radius:16px;padding:14px 18px;font-weight:750;font-size:15px;background:linear-gradient(100deg,#e2bd70,#f1d99b);color:#18251e;cursor:pointer;width:100%;box-shadow:0 8px 24px #0003}
-.primary:active{transform:scale(.99)}.section{margin-top:25px}.section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.section-title h3{font-size:17px;margin:0}.section-title span{font-size:12px;color:var(--muted)}
-.chips{display:flex;gap:10px;overflow:auto}.chip{flex:0 0 130px;background:var(--panel);border:1px solid #294641;border-radius:17px;padding:13px}
-.chip .emoji{font-size:26px}.chip strong{display:block;margin-top:8px;font-size:14px}.chip small{color:var(--muted)}
-.nav{position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:auto;background:rgba(8,20,20,.96);border-top:1px solid #24413b;display:flex;justify-content:space-around;padding:12px 8px calc(12px + env(safe-area-inset-bottom));z-index:4}
-.nav button{background:none;border:0;color:var(--muted);font-size:11px;display:flex;flex-direction:column;gap:5px;align-items:center;cursor:pointer}.nav button span{font-size:20px}.nav .active{color:var(--gold)}
-.screen{display:none}.screen.active{display:block}.back{background:none;border:0;color:var(--mint);font-size:15px;padding:6px 0 18px;cursor:pointer}
-.scanview{height:360px;border-radius:24px;border:1px solid #24534a;background:linear-gradient(180deg,#0b2325,#153b35);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.scanview .building{font-size:120px;filter:drop-shadow(0 12px 12px #0005)}.scanview video{position:absolute;width:100%;height:100%;object-fit:cover;display:none}
-.scanview.camera-on video{display:block}.scanview.camera-on .building{display:none}.scanview.camera-on{background:#000}
-.scanbox{position:absolute;width:78%;height:66%;border:2px solid var(--blue);border-radius:20px;box-shadow:0 0 30px #59d9ed33}
-.scanline{height:2px;background:var(--blue);position:absolute;left:10%;right:10%;top:30%;animation:scan 2s infinite alternate;box-shadow:0 0 14px var(--blue)}
-@keyframes scan{to{top:70%}}.scanlabel{position:absolute;bottom:22px;text-align:center;color:var(--mint);font-size:13px}
-.landmark{border-radius:24px;overflow:hidden;background:var(--panel);border:1px solid #294641}.landmarkimg{height:210px;background:linear-gradient(135deg,#173c34,#0c1719);display:flex;align-items:center;justify-content:center;font-size:90px}
-.landmarkbody{padding:18px}.landmarkbody h2{margin:0 0 5px}.landmarkbody p{color:var(--muted);font-size:14px;line-height:1.8}
-.audio{border:1px solid #345a51;border-radius:16px;padding:13px;display:flex;align-items:center;gap:12px;margin:15px 0;background:#102a26}
-.play{border:0;background:var(--gold);color:#17221c;border-radius:50%;width:45px;height:45px;font-size:17px;cursor:pointer}
-.wave{color:var(--gold);letter-spacing:3px;font-size:15px}.audio small{display:block;color:var(--muted)}
-.chatbox{margin-top:15px;border:1px solid #2a4b43;border-radius:18px;padding:14px;background:var(--panel)}
-.chatbox textarea{width:100%;background:#0a1c1a;color:white;border:1px solid #35564e;border-radius:12px;padding:12px;resize:none;min-height:70px;font:inherit}
-.chatbox button{margin-top:10px}.reply{background:#203d36;padding:12px;border-radius:14px;line-height:1.8;font-size:14px;margin-top:12px;display:none;white-space:pre-wrap}
-.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#d7e7dc;color:#102522;padding:12px 18px;border-radius:14px;font-weight:700;display:none;z-index:10;white-space:nowrap}
-.filebtn{display:block;text-align:center;margin-top:12px;background:#24433b;color:#e2bd70;padding:14px;border-radius:16px;font-weight:750}
-#photo{display:none}.preview{width:100%;max-height:260px;object-fit:contain;border-radius:16px;margin-top:12px;display:none;background:#071412}
-</style>
-</head>
-<body>
-<main class="app">
-<section id="home" class="screen active">
-<div class="top"><div><div class="logo">NATIQ</div><div class="sublogo">EVERY LANDMARK HAS A VOICE</div></div><button class="round" onclick="toast('دعم لغات متعددة قريبًا 🌍')">🌐</button></div>
-<div class="intro"><h1>اكتشف المكان… وهو بيحكيلك.</h1><p>وجّه كاميرتك نحو معلم، واكتشف حكايته بلغتك.</p></div>
-<div class="hero"><div class="hero-content"><div class="tag">تجربة اكتشاف ذكية</div><h2>خلّي الأماكن تحكي</h2><p>قصص، أسرار، وتفاصيل ما كنت تعرفها.</p><button class="primary" onclick="show('scan')">⌗　ابدأ اكتشاف معلم</button></div></div>
-<div class="section"><div class="section-title"><h3>اكتشف</h3><span>دبي · الإمارات</span></div><div class="chips"><div class="chip"><div class="emoji">🏙️</div><strong>برج خليفة</strong><small>قصة من السماء</small></div><div class="chip"><div class="emoji">🪐</div><strong>متحف المستقبل</strong><small>رحلة إلى الغد</small></div><div class="chip"><div class="emoji">🕌</div><strong>مسجد الشيخ زايد</strong><small>فن وعمارة</small></div><div class="chip"><div class="emoji">🏘️</div><strong>حي الفهيدي</strong><small>من دبي القديمة</small></div></div></div>
-<div class="section"><div class="section-title"><h3>كيف يعمل NATIQ؟</h3></div><p style="color:var(--muted);line-height:1.9;font-size:14px">📷 اختر صورة المعلم　 🎧 استمع إلى حكايته　 💬 اسأله ما تريد</p></div>
-</section>
-<section id="scan" class="screen">
-<button class="back" onclick="show('home')">← رجوع</button><h2 style="margin:0 0 12px">اكتشف معلمًا</h2><p style="color:var(--muted);font-size:14px;margin-bottom:18px">اختر صورة معلم من هاتفك ليحلله NATIQ بالذكاء الاصطناعي.</p>
-<div class="scanview" id="scanview"><video id="camera" autoplay playsinline muted></video><div class="building">🏙️</div><div class="scanbox"></div><div class="scanline"></div><div class="scanlabel" id="scanlabel">NATIQ — بانتظار الصورة</div></div>
-<label class="filebtn" for="photo">📷 اختر صورة أو التقط صورة</label><input id="photo" type="file" accept="image/*" capture="environment">
-<img id="preview" class="preview" alt="معاينة الصورة">
-<button class="primary" id="analyzeBtn" style="margin-top:12px" onclick="analyzeImage()" disabled>✨ تعرف على المعلم</button>
-<button class="primary" style="margin-top:10px;background:#24433b;color:#e2bd70" onclick="startCamera()">تشغيل الكاميرا</button>
-<button class="primary" style="margin-top:10px;background:#24433b;color:#e2bd70" onclick="stopCamera()">إيقاف الكاميرا</button>
-</section>
-<section id="burj" class="screen">
-<button class="back" onclick="show('scan')">← رجوع إلى الاكتشاف</button>
-<div class="landmark"><div class="landmarkimg" id="landmarkEmoji">🏛️</div><div class="landmarkbody"><div class="tag" id="resultTag">تحليل الصورة</div><h2 id="landmarkName">المعلم</h2><small style="color:var(--muted)" id="landmarkLocation"></small><p id="story"></p>
-<div class="audio"><button class="play" id="playBtn" onclick="speakStory()">▶</button><div><strong>استمع إلى حكاية المعلم</strong><small>قراءة صوتية عربية</small></div><div class="wave">▂▅▇▃▆▂</div></div>
-<button class="primary" onclick="speakStory()">🎧 استمع إلى حكايتي</button></div></div>
-<div class="chatbox"><h3 style="margin-top:0">اسأل عن المعلم</h3><textarea id="question" placeholder="مثلاً: متى تم بناء هذا المعلم؟"></textarea><button class="primary" onclick="askAI()">أرسل سؤالك</button><div id="reply" class="reply"></div></div>
-</section>
-</main>
-<nav class="nav"><button class="active" onclick="show('home');nav(this)"><span>⌂</span>الرئيسية</button><button onclick="show('scan');nav(this)"><span>⌗</span>اكتشاف</button><button onclick="toast('الخريطة سنضيفها لاحقًا 🗺️');nav(this)"><span>◈</span>الخريطة</button><button onclick="toast('ملفك الشخصي قريبًا 👤');nav(this)"><span>♙</span>حسابي</button></nav>
-<div id="toast" class="toast"></div>
-<script>
-const WORKER_URL="https://natiq-ai.alogt7276.workers.dev";
-let selectedImageData="",selectedMime="image/jpeg",currentStory="";
-function show(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');if(id!=='scan')stopCamera();window.scrollTo(0,0)}
-function nav(el){document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));el.classList.add('active')}
-function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
-async function startCamera(){const v=document.getElementById('camera'),box=document.getElementById('scanview'),label=document.getElementById('scanlabel');try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){label.textContent='الكاميرا تحتاج متصفحًا آمنًا (HTTPS)';toast('افتح التطبيق عبر HTTPS');return}const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});v.srcObject=stream;box.classList.add('camera-on');label.textContent='الكاميرا تعمل — التقط صورة من زر الاختيار'}catch(e){label.textContent='لم يتم منح إذن الكاميرا';toast('تعذّر تشغيل الكاميرا: تحقق من الإذن')}}
-function stopCamera(){const v=document.getElementById('camera');if(v&&v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null}const box=document.getElementById('scanview');if(box)box.classList.remove('camera-on')}
-document.getElementById('photo').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;selectedMime=f.type||'image/jpeg';const preview=document.getElementById('preview');preview.src=URL.createObjectURL(f);preview.style.display='block';document.getElementById('analyzeBtn').disabled=false;document.getElementById('scanlabel').textContent='الصورة جاهزة للتحليل';selectedImageData=await fileToBase64(f);toast('تم اختيار الصورة، اضغط تعرف على المعلم')});
-function fileToBase64(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file)})}
-async function analyzeImage(){if(!selectedImageData){toast('اختر صورة أولًا');return}const btn=document.getElementById('analyzeBtn');btn.disabled=true;btn.textContent='⏳ جاري تحليل الصورة...';document.getElementById('scanlabel').textContent='NATIQ يحلل المعلم...';try{const response=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:selectedImageData,mimeType:selectedMime,prompt:'حلل الصورة السياحية. حدّد المعلم إن أمكن، ثم اكتب بالعربية: اسم المعلم في سطر منفصل يبدأ بـ "اسم المعلم:"، وموقعه إن عرفت يبدأ بـ "الموقع:"، ثم وصفًا وقصة مختصرة دقيقة وممتعة من 3 إلى 5 فقرات. إذا لم تعرفه بوضوح فقل ذلك ولا تخمّن.'})});const data=await response.json();if(!response.ok)throw new Error(data.error||data.message||'تعذر تحليل الصورة');const text=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('\\n')||data.text||'لم يصل جواب واضح من الذكاء الاصطناعي.';displayResult(text);show('burj')}catch(err){toast('تعذر الاتصال: '+err.message);document.getElementById('scanlabel').textContent='تعذر التحليل — حاول مجددًا'}finally{btn.disabled=false;btn.textContent='✨ تعرف على المعلم'}}
-function displayResult(text){currentStory=text;let name='المعلم السياحي';let loc='';const nameMatch=text.match(/اسم المعلم\\s*[:：-]\\s*([^\\n]+)/);const locMatch=text.match(/الموقع\\s*[:：-]\\s*([^\\n]+)/);if(nameMatch)name=nameMatch[1].trim();if(locMatch)loc=locMatch[1].trim();document.getElementById('landmarkName').textContent=name;document.getElementById('landmarkLocation').textContent=loc;document.getElementById('story').textContent=text;document.getElementById('reply').style.display='none';document.getElementById('question').value='';document.getElementById('resultTag').textContent='تم تحليل الصورة بالذكاء الاصطناعي';document.getElementById('landmarkEmoji').textContent='🏛️'}
-function speakStory(){if(!currentStory){toast('لا توجد قصة بعد');return}if(!('speechSynthesis'in window)){toast('الصوت غير متاح في هذا المتصفح');return}if(window.speechSynthesis.speaking){window.speechSynthesis.cancel();document.getElementById('playBtn').textContent='▶';return}const u=new SpeechSynthesisUtterance(currentStory);u.lang='ar';u.rate=.92;u.onend=()=>document.getElementById('playBtn').textContent='▶';u.onerror=()=>document.getElementById('playBtn').textContent='▶';document.getElementById('playBtn').textContent='Ⅱ';window.speechSynthesis.speak(u)}
-async function askAI(){const q=document.getElementById('question').value.trim(),r=document.getElementById('reply');if(!q){toast('اكتب سؤالك أولًا');return}r.style.display='block';r.textContent='⏳ جارٍ إعداد الإجابة...';try{const prompt='أنت مرشد سياحي عربي ودود. أجب بدقة وبأسلوب واضح عن السؤال التالي حول المعلم الذي تم تحليل صورته. سياق المعلم: '+currentStory+'\\nالسؤال: '+q;const response=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});const data=await response.json();if(!response.ok)throw new Error(data.error||'تعذر الإجابة');r.textContent=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('\\n')||'لم يصل جواب.'}catch(e){r.textContent='تعذر الاتصال بالذكاء الاصطناعي: '+e.message}}
-if('serviceWorker'in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
-</script>
-</body>
-</html>
+*{box-sizing:border-box}body{margin:0;background:#102c28;color:#f6f1e7;font-family:system-ui,-apple-system,"Segoe UI",Arial;padding:18px}main{max-width:520px;margin:auto}header{text-align:center;padding:22px 10px}h1{font-size:2.2rem;margin:0;color:#e2bd70}p{line-height:1.7}.card{background:#193a34;border:1px solid #35574f;border-radius:18px;padding:18px;margin:14px 0}button,label.btn{display:inline-block;background:#e2bd70;color:#102c28;border:0;border-radius:12px;padding:13px 18px;font-weight:700;margin:6px 3px;cursor:pointer}button.secondary{background:#c9e1d6}input[type=file]{display:none}textarea,input{width:100%;border-radius:12px;border:1px solid #527168;background:#102c28;color:white;padding:12px;margin:8px 0}img{max-width:100%;border-radius:12px;margin-top:12px}#status{color:#c9e1d6;white-space:pre-wrap}.small{font-size:.9rem;color:#c9e1d6}
+</style></head><body><main><header><h1>ناطق NATIQ</h1><p>مرشدك السياحي الذكي في الإمارات<br><span class="small">Your AI Emirati tourism guide</span></p></header>
+<section class="card"><h2>📸 اكتشف المكان</h2><label class="btn" for="photo">اختر صورة</label><input id="photo" type="file" accept="image/*"><img id="preview" hidden><button id="go">حلّل الصورة واشرح</button><p id="status">اختر صورة لمعْلم ثم اضغط تحليل.</p></section>
+<section class="card"><h2>💬 اسأل ناطق</h2><textarea id="question" rows="3" placeholder="اسأل عن المكان... / Ask a question..."></textarea><button id="ask" class="secondary">اسأل</button></section>
+<section class="card"><h2>🔊 الشرح الصوتي</h2><button id="speak" class="secondary">اقرأ الشرح</button><button id="stop" class="secondary">إيقاف</button><p class="small">الصوت يعتمد على أصوات المتصفح المتاحة، وقد لا يكون الصوت إماراتياً أصلياً.</p></section>
+</main><script>
+const API_URL="https://natiq-ai.alogt7276.workers.dev";let imageData="",lastText="";
+const photo=document.getElementById('photo'),preview=document.getElementById('preview'),status=document.getElementById('status');
+photo.onchange=()=>{let f=photo.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{imageData=r.result.split(',')[1];preview.src=r.result;preview.hidden=false;status.textContent="تم اختيار الصورة. اضغط تحليل الصورة.";};r.readAsDataURL(f)};
+async function send(prompt,withImage){if(!API_URL){status.textContent="لم يتم ربط الخادم بعد. ضع رابط Cloudflare Worker داخل API_URL في الملف.";return}status.textContent="ناطق يفكر...";try{let res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,image:withImage?imageData:null})});let d=await res.json();if(!res.ok)throw Error(d.error||"تعذر الاتصال");lastText=d.text||"لم يصل شرح.";status.textContent=lastText}catch(e){status.textContent="حدث خطأ: "+e.message}}
+document.getElementById('go').onclick=()=>{if(!imageData){status.textContent="اختر صورة أولاً.";return}send("تعرف على المعلم في الصورة. إن أمكن تحديده، قدم شرحاً سياحياً ممتعاً باللهجة الإماراتية ثم ملخصاً باللغة الإنجليزية. لا تخترع معلومات إذا لم تتأكد من المكان.",true)};
+document.getElementById('ask').onclick=()=>{let q=document.getElementById('question').value.trim();if(!q){status.textContent="اكتب سؤالك أولاً.";return}send("أجب عن سؤال السائح عن الإمارات أو المعلم المكتشف بأسلوب ودود باللهجة الإماراتية، ثم بالإنجليزية إذا طلب. السؤال: "+q,false)};
+document.getElementById('speak').onclick=()=>{if(!lastText){status.textContent="حلل صورة أو اطرح سؤالاً أولاً.";return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(lastText);u.lang="ar-AE";speechSynthesis.speak(u)};
+document.getElementById('stop').onclick=()=>speechSynthesis.cancel();
+</script></body></html>

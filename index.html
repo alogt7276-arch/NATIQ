@@ -72,7 +72,7 @@ img{width:100%;border-radius:14px;margin-top:12px}
 <button id="speak">استمع للشرح</button>
 <button id="stop" class="alt">إيقاف الصوت</button>
 </div>
-<p class="small">الصوت الحالي يعتمد على أصوات جهازك؛ يمكن تطويره إلى صوت إماراتي احترافي لاحقاً.</p>
+<p class="small">اخترنا إعدادات عربية فصحى بسرعة هادئة. جودة الصوت ونوعه يعتمدان على الأصوات العربية المثبّتة على جهازك.</p>
 </section>
 <div class="footer">NATIQ • Emirati tourism companion • Prototype</div>
 </main>
@@ -140,17 +140,46 @@ async function requestAI(prompt,includeImage=false){
     document.getElementById('ask').disabled=false;
   }
 }
-document.getElementById('analyze').onclick=()=>img?requestAI("حلل الصورة وتعرّف على المعلم إن استطعت. اكتب شرحاً سياحياً جذاباً باللهجة الإماراتية، بمعلومات مؤكدة فقط، ثم فقرة قصيرة بالإنجليزية. إذا لم تتعرف فلا تخمّن.",true):(status.textContent="اختر صورة أولاً.");
+document.getElementById('analyze').onclick=()=>img?requestAI("تعرّف على المعلم في الصورة إن استطعت. اكتب شرحاً سياحياً جذاباً باللغة العربية الفصحى السليمة والطبيعية، بأسلوب مرشد وثائقي ودود، بجمل واضحة ومترابطة وبدون تكلف أو عبارات آلية. استخدم معلومات مؤكدة فقط ولا تخمّن. ضع عنوان (العربية) ثم الشرح العربي، وبعده عنوان (English) ثم ترجمة إنجليزية قصيرة. لا تستخدم اللهجة الإماراتية أو العامية.",true):(status.textContent="اختر صورة أولاً.");
 document.getElementById('ask').onclick=()=>{
   let q=document.getElementById('question').value.trim();
   if(!q){status.textContent="اكتب السؤال أولاً.";return}
-  requestAI("أجب كمرشد سياحي إماراتي ودود باللهجة الإماراتية، ثم بالإنجليزية باختصار عند الحاجة. سؤال السائح: "+q);
+  requestAI("أجب عن سؤال السائح كمرشد سياحي ودود باللغة العربية الفصحى السليمة والطبيعية، بأسلوب واضح ودافئ وغير آلي، ثم أضف ترجمة إنجليزية قصيرة تحت عنوان (English). لا تستخدم اللهجة الإماراتية أو العامية. سؤال السائح: "+q);
 };
+
+// نطق النص العربي فقط، حتى لا يحاول الصوت العربي قراءة الفقرة الإنجليزية.
+function getArabicSpeechText(text){
+  let clean=(text||"").replace(/\r/g,"").trim();
+  const englishMarkers=[/\n\s*English\s*[:：]?\s*/i,/\n\s*الإنجليزية\s*[:：]?\s*/i,/\n\s*بالإنجليزية\s*[:：]?\s*/i];
+  for(const marker of englishMarkers){
+    const match=marker.exec(clean);
+    if(match){clean=clean.slice(0,match.index).trim();break;}
+  }
+  clean=clean.replace(/^\s*(العربية|الشرح بالعربية)\s*[:：]?\s*/i,"");
+  return clean;
+}
+function chooseArabicVoice(voices){
+  const arabic=voices.filter(v=>(v.lang||"").toLowerCase().startsWith("ar"));
+  return arabic.find(v=>/standard|natural|premium/i.test(v.name)) ||
+         arabic.find(v=>/^ar[-_]?(sa|001)/i.test(v.lang)) ||
+         arabic[0] || null;
+}
 document.getElementById('speak').onclick=()=>{
   if(!last){status.textContent="حلّل صورة أو اطرح سؤالاً أولاً.";return}
+  if(!('speechSynthesis' in window)){status.textContent="متصفحك لا يدعم تشغيل الصوت.";return}
   speechSynthesis.cancel();
-  let u=new SpeechSynthesisUtterance(last);
-  u.lang="ar-AE";
+  const arabicText=getArabicSpeechText(last);
+  if(!arabicText){status.textContent="ما لقيت نصاً عربياً جاهزاً للاستماع.";return}
+  const u=new SpeechSynthesisUtterance(arabicText);
+  u.lang="ar";
+  u.rate=0.91;
+  u.pitch=1;
+  const voices=speechSynthesis.getVoices();
+  const voice=chooseArabicVoice(voices);
+  if(voice){u.voice=voice;u.lang=voice.lang||"ar"}
+  u.onstart=()=>{status.textContent="ناطق يقرأ الشرح بالعربية…"};
+  u.onend=()=>{status.textContent="انتهى الاستماع."};
+  u.onerror=()=>{status.textContent="تعذّر تشغيل الصوت. تحقق من إعدادات الصوت في الجهاز."};
   speechSynthesis.speak(u);
 };
 document.getElementById('stop').onclick=()=>speechSynthesis.cancel();

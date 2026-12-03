@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102c28">
-  <link rel="manifest" href="./manifest.json">
+<link rel="manifest" href="./manifest.json">
 <title>NATIQ | ناطق</title>
 <style>
 :root{--bg:#071c19;--gold:#e2bd70;--mint:#c9e1d6;--line:#2c5148}
@@ -165,6 +165,15 @@ document.getElementById('clear').onclick=()=>{
   status.textContent="اختر صورة لمعْلم للبدء.";
   speechSynthesis.cancel();
 };
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => console.error("NATIQ SW:", error));
+  });
+}
 </script>
 </body>
 </html>

@@ -4,13 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102c28">
-<meta name="description" content="ناطق: مرشد سياحي ذكي لمعالم الإمارات بالصوت والصورة.">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./icons/icon-192.png" type="image/png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="NATIQ">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>NATIQ | ناطق</title>
 <style>
 :root{--bg:#071c19;--gold:#e2bd70;--mint:#c9e1d6;--line:#2c5148}
@@ -23,7 +16,7 @@ h1{font-size:2.3rem;color:var(--gold);margin:0}
 header p{color:var(--mint);line-height:1.6}
 .panel{background:linear-gradient(160deg,#173b34,#0d2824);border:1px solid var(--line);border-radius:22px;padding:18px;margin:14px 0}
 h2{margin:0 0 10px;font-size:1.15rem}
-button,.pick{border:0;border-radius:14px;padding:13px 17px;font-weight:750;cursor:pointer;background:var(--gold);color:#102c28;margin:6px 3px;font-size:1rem;display:inline-block;text-align:center}
+button,.pick{border:0;border-radius:14px;padding:13px 17px;font-weight:750;cursor:pointer;background:var(--gold);color:#102c28;margin:6px 3px;font-size:1rem}
 .alt{background:var(--mint)}
 button:disabled{opacity:.5}
 input[type=file]{display:none}
@@ -35,9 +28,13 @@ img{width:100%;border-radius:14px;margin-top:12px}
 .row{display:flex;flex-wrap:wrap;gap:6px}
 .row>*{flex:1}
 .footer{text-align:center;color:#9ebbb0;font-size:.8rem;padding:18px}
-.langbar{display:flex;justify-content:center;gap:8px;margin:8px auto 18px}
-.langbar button{min-width:112px;margin:0;border:1px solid #78958a}
-.langbar button.active{background:var(--gold);outline:2px solid #f6e0ae}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:22px;z-index:1000}
+.modal-backdrop[hidden]{display:none}
+.choice-box{width:min(100%,390px);background:#12342e;border:1px solid var(--gold);border-radius:22px;padding:22px;text-align:center;box-shadow:0 18px 60px #0009}
+.choice-box h3{margin:0 0 8px;color:var(--gold);font-size:1.3rem}
+.choice-box p{color:var(--mint);margin:0 0 15px}
+.choice-box button{display:block;width:100%;margin:9px 0;padding:15px}
+.choice-box .close-choice{background:transparent;color:#d7e7df;border:1px solid #52746a}
 </style>
 </head>
 <body>
@@ -45,18 +42,15 @@ img{width:100%;border-radius:14px;margin-top:12px}
 <header>
 <div class="logo">🧭</div>
 <h1>ناطق <span style="font-size:.6em">NATIQ</span></h1>
-<p id="tagline">المعالم تحكي قصتها.<br><span dir="ltr">Discover the UAE, one story at a time.</span></p>
-<div class="langbar" aria-label="Language">
-<button id="arabic" class="active" type="button">🇦🇪 العربية</button>
-<button id="english" type="button">🇬🇧 English</button>
-</div>
+<p>المعالم تحكي قصتها.<br><span dir="ltr">Discover the UAE, one story at a time.</span></p>
 </header>
 
 <section class="panel">
-<h2 id="discoverTitle">📷 اكتشف معلماً</h2>
-<label class="pick" id="photoLabel" for="photo">اختيار صورة</label>
+<h2>📷 اكتشف معلماً</h2>
+<button class="pick" id="choosePhoto" type="button">📷 تصوير أو اختيار صورة</button>
 <input id="photo" type="file" accept="image/*">
-<img id="preview" hidden alt="Selected landmark">
+<input id="cameraPhoto" type="file" accept="image/*" capture="environment">
+<img id="preview" hidden>
 <div class="row">
 <button id="analyze">حلّل الصورة</button>
 <button class="alt" id="clear">مسح</button>
@@ -66,150 +60,110 @@ img{width:100%;border-radius:14px;margin-top:12px}
 </section>
 
 <section class="panel">
-<h2 id="askTitle">💬 اسأل المرشد</h2>
+<h2>💬 اسأل المرشد</h2>
 <textarea id="question" rows="3" placeholder="اكتب سؤالك عن المعلم أو الإمارات..."></textarea>
 <button id="ask" class="alt">اسأل ناطق</button>
 </section>
 
 <section class="panel">
-<h2 id="listenTitle">🔊 الاستماع</h2>
+<h2>🔊 الاستماع</h2>
 <div class="row">
 <button id="speak">استمع للشرح</button>
 <button id="stop" class="alt">إيقاف الصوت</button>
 </div>
-<p class="small" id="voiceNote">الصوت يعتمد على أصوات جهازك؛ اختر اللغة قبل الاستماع.</p>
+<p class="small">الصوت الحالي يعتمد على أصوات جهازك؛ يمكن تطويره إلى صوت إماراتي احترافي لاحقاً.</p>
 </section>
-<div class="footer">NATIQ • Emirati tourism companion</div>
+<div class="footer">NATIQ • Emirati tourism companion • Prototype</div>
 </main>
+
+<div class="modal-backdrop" id="photoModal" hidden>
+<div class="choice-box" role="dialog" aria-modal="true" aria-labelledby="photoModalTitle">
+<h3 id="photoModalTitle">كيف تريد إضافة الصورة؟</h3>
+<p>اختر التصوير الآن أو صورة محفوظة على هاتفك</p>
+<button type="button" id="takePhoto">📷 فتح الكاميرا والتصوير</button>
+<button type="button" id="pickGallery" class="alt">🖼️ اختيار صورة من المعرض</button>
+<button type="button" id="closePhotoModal" class="close-choice">إلغاء</button>
+</div>
+</div>
 
 <script>
 const API="https://natiq-ai.alogt7276.workers.dev";
-let img="",last="",language="ar";
-const $=id=>document.getElementById(id);
-const photo=$("photo"),preview=$("preview"),status=$("status"),result=$("result");
+let img="",last="";
+const photo=document.getElementById('photo');
+const cameraPhoto=document.getElementById('cameraPhoto');
+const preview=document.getElementById('preview');
+const status=document.getElementById('status');
+const result=document.getElementById('result');
+const photoModal=document.getElementById('photoModal');
 
-const words={
- ar:{
-  tagline:'المعالم تحكي قصتها.<br><span dir="ltr">Discover the UAE, one story at a time.</span>',
-  discover:"📷 اكتشف معلماً",choose:"اختيار صورة",analyze:"حلّل الصورة",clear:"مسح",
-  start:"اختر صورة لمعْلم للبدء.",ready:"الصورة جاهزة للتحليل.",large:"اختر صورة أقل من 12MB.",
-  askTitle:"💬 اسأل المرشد",placeholder:"اكتب سؤالك عن المعلم أو الإمارات...",
-  ask:"اسأل ناطق",listen:"🔊 الاستماع",speak:"استمع للشرح",stop:"إيقاف الصوت",
-  note:"الصوت يعتمد على أصوات جهازك؛ اختر اللغة قبل الاستماع.",
-  waiting:"ناطق يجهّز الرد…",done:"تم.",failed:"تعذر إكمال الطلب.",
-  needPhoto:"اختر صورة أولاً.",needQuestion:"اكتب السؤال أولاً.",
-  noText:"حلّل صورة أو اطرح سؤالاً أولاً."
- },
- en:{
-  tagline:'Landmarks tell their stories.<br><span>Discover the UAE, one story at a time.</span>',
-  discover:"📷 Discover a landmark",choose:"Choose photo",analyze:"Analyze photo",clear:"Clear",
-  start:"Choose a landmark photo to begin.",ready:"Photo is ready for analysis.",large:"Choose an image smaller than 12MB.",
-  askTitle:"💬 Ask the guide",placeholder:"Ask a question about this landmark or the UAE...",
-  ask:"Ask NATIQ",listen:"🔊 Audio",speak:"Play explanation",stop:"Stop audio",
-  note:"Audio uses the voices available on your device. Choose a language before playing.",
-  waiting:"NATIQ is preparing your answer…",done:"Done.",failed:"Could not complete the request.",
-  needPhoto:"Choose a photo first.",needQuestion:"Enter your question first.",
-  noText:"Analyze a photo or ask a question first."
- }
-};
+document.getElementById('choosePhoto').onclick=()=>{photoModal.hidden=false};
+document.getElementById('closePhotoModal').onclick=()=>{photoModal.hidden=true};
+photoModal.addEventListener('click',e=>{if(e.target===photoModal)photoModal.hidden=true});
+document.getElementById('takePhoto').onclick=()=>{photoModal.hidden=true;cameraPhoto.click()};
+document.getElementById('pickGallery').onclick=()=>{photoModal.hidden=true;photo.click()};
 
-function setLanguage(lang){
- language=lang;
- const w=words[lang];
- document.documentElement.lang=lang;
- document.documentElement.dir=lang==="ar"?"rtl":"ltr";
- $("tagline").innerHTML=w.tagline;
- $("discoverTitle").textContent=w.discover;
- $("photoLabel").textContent=w.choose;
- $("analyze").textContent=w.analyze;
- $("clear").textContent=w.clear;
- $("askTitle").textContent=w.askTitle;
- $("question").placeholder=w.placeholder;
- $("ask").textContent=w.ask;
- $("listenTitle").textContent=w.listen;
- $("speak").textContent=w.speak;
- $("stop").textContent=w.stop;
- $("voiceNote").textContent=w.note;
- $("arabic").classList.toggle("active",lang==="ar");
- $("english").classList.toggle("active",lang==="en");
- status.textContent=w.start;
+function handleSelectedPhoto(input){
+  let f=input.files?.[0];
+  if(!f)return;
+  if(f.size>12*1024*1024){status.textContent="اختر صورة أقل من 12MB.";input.value="";return}
+  let rd=new FileReader();
+  rd.onload=()=>{
+    preview.src=rd.result;
+    preview.hidden=false;
+    img=rd.result.split(',')[1];
+    status.textContent="الصورة جاهزة للتحليل.";
+    result.textContent="";
+  };
+  rd.readAsDataURL(f);
 }
-$("arabic").onclick=()=>setLanguage("ar");
-$("english").onclick=()=>setLanguage("en");
-
-photo.onchange=()=>{
- const f=photo.files?.[0];if(!f)return;
- if(f.size>12*1024*1024){status.textContent=words[language].large;return;}
- const rd=new FileReader();
- rd.onload=()=>{
-  preview.src=rd.result;preview.hidden=false;
-  img=rd.result.split(",")[1];
-  status.textContent=words[language].ready;result.textContent="";
- };
- rd.readAsDataURL(f);
-};
+photo.onchange=()=>handleSelectedPhoto(photo);
+cameraPhoto.onchange=()=>handleSelectedPhoto(cameraPhoto);
 
 async function requestAI(prompt,includeImage=false){
- status.textContent=words[language].waiting;
- result.textContent="";
- $("analyze").disabled=true;$("ask").disabled=true;
- try{
-  const r=await fetch(API,{
-   method:"POST",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({prompt,image:includeImage?img:null})
-  });
-  const d=await r.json();
-  if(!r.ok||d.ok===false)throw new Error(d.error||d.details||"Request failed");
-  last=d.text||d.answer||d.response||"";
-  if(!last)throw new Error("No response text");
-  result.textContent=last;status.textContent=words[language].done;
- }catch(e){
-  status.textContent=words[language].failed;
-  result.textContent=String(e.message||e);
- }finally{
-  $("analyze").disabled=false;$("ask").disabled=false;
- }
+  status.textContent="ناطق يجهّز الرد…";
+  result.textContent="";
+  document.getElementById('analyze').disabled=true;
+  document.getElementById('ask').disabled=true;
+  try{
+    let r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,image:includeImage?img:null})});
+    let d=await r.json();
+    if(!r.ok)throw new Error(d.text||d.error||"تعذر الاتصال");
+    last=d.text||d.error||"لم يصل نص من النموذج.";
+    result.textContent=last;
+    status.textContent="تم.";
+  }catch(e){
+    status.textContent="تعذر إكمال الطلب.";
+    result.textContent=String(e.message||e);
+  }finally{
+    document.getElementById('analyze').disabled=false;
+    document.getElementById('ask').disabled=false;
+  }
 }
-
-$("analyze").onclick=()=>{
- if(!img){status.textContent=words[language].needPhoto;return;}
- const prompt=language==="ar"
- ? "تعرّف على المعلم في الصورة واشرحه للسائح باللغة العربية الإماراتية البسيطة. اذكر معلومات مؤكدة فقط ولا تخمّن. أجب بالعربية فقط."
- : "Identify the landmark in the image and explain it to a tourist in clear, friendly English. Use only reliable facts and do not guess. Answer in English only.";
- requestAI(prompt,true);
+document.getElementById('analyze').onclick=()=>img?requestAI("حلل الصورة وتعرّف على المعلم إن استطعت. اكتب شرحاً سياحياً جذاباً باللهجة الإماراتية، بمعلومات مؤكدة فقط، ثم فقرة قصيرة بالإنجليزية. إذا لم تتعرف فلا تخمّن.",true):(status.textContent="اختر صورة أولاً.");
+document.getElementById('ask').onclick=()=>{
+  let q=document.getElementById('question').value.trim();
+  if(!q){status.textContent="اكتب السؤال أولاً.";return}
+  requestAI("أجب كمرشد سياحي إماراتي ودود باللهجة الإماراتية، ثم بالإنجليزية باختصار عند الحاجة. سؤال السائح: "+q);
 };
-
-$("ask").onclick=()=>{
- const q=$("question").value.trim();
- if(!q){status.textContent=words[language].needQuestion;return;}
- const prompt=language==="ar"
- ? "أجب عن سؤال السائح باللغة العربية الإماراتية البسيطة، بمعلومات دقيقة ومن دون تخمين. السؤال: "+q
- : "Answer the tourist's question in clear, friendly English. Be accurate and do not guess. Question: "+q;
- requestAI(prompt);
+document.getElementById('speak').onclick=()=>{
+  if(!last){status.textContent="حلّل صورة أو اطرح سؤالاً أولاً.";return}
+  speechSynthesis.cancel();
+  let u=new SpeechSynthesisUtterance(last);
+  u.lang="ar-AE";
+  speechSynthesis.speak(u);
 };
-
-$("speak").onclick=()=>{
- if(!last){status.textContent=words[language].noText;return;}
- if(!("speechSynthesis" in window)){status.textContent="Audio is not supported on this device.";return;}
- speechSynthesis.cancel();
- const utterance=new SpeechSynthesisUtterance(last);
- utterance.lang=language==="ar"?"ar-AE":"en-US";
- speechSynthesis.speak(utterance);
+document.getElementById('stop').onclick=()=>speechSynthesis.cancel();
+document.getElementById('clear').onclick=()=>{
+  img="";
+  last="";
+  photo.value="";
+  cameraPhoto.value="";
+  preview.hidden=true;
+  preview.removeAttribute('src');
+  result.textContent="";
+  status.textContent="اختر صورة لمعْلم للبدء.";
+  speechSynthesis.cancel();
 };
-$("stop").onclick=()=>speechSynthesis.cancel();
-$("clear").onclick=()=>{
- img="";last="";photo.value="";preview.hidden=true;
- result.textContent="";status.textContent=words[language].start;
- speechSynthesis.cancel();
-};
-setLanguage("ar");
-
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
-      .catch(err => console.log("NATIQ service worker:", err));
-  });
-}
 </script>
 </body>
 </html>

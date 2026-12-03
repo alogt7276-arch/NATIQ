@@ -1,163 +1,289 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102c28">
+<link rel="manifest" href="./manifest.json">
+<title>NATIQ | ناطق</title>
+<style>
+:root{--bg:#071c19;--gold:#e2bd70;--mint:#c9e1d6;--line:#2c5148}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#21473d,var(--bg) 65%);color:#f6f1e7;font-family:system-ui,Arial;padding:18px}
+main{max-width:560px;margin:auto}
+header{text-align:center;padding:20px 10px 16px}
+header .logo{font-size:48px}
+h1{font-size:2.3rem;color:var(--gold);margin:0}
+header p{color:var(--mint);line-height:1.6}
+.panel{background:linear-gradient(160deg,#173b34,#0d2824);border:1px solid var(--line);border-radius:22px;padding:18px;margin:14px 0}
+h2{margin:0 0 10px;font-size:1.15rem}
+button,.pick{border:0;border-radius:14px;padding:13px 17px;font-weight:750;cursor:pointer;background:var(--gold);color:#102c28;margin:6px 3px;font-size:1rem}
+.alt{background:var(--mint)}
+button:disabled{opacity:.5}
+input[type=file]{display:none}
+textarea{width:100%;border:1px solid #507267;background:#071c19;color:white;padding:12px;border-radius:12px;font:inherit;margin-top:10px}
+img{width:100%;border-radius:14px;margin-top:12px}
+#result{white-space:pre-wrap;line-height:1.85;margin-top:12px}
+#status{color:var(--mint);font-size:.92rem;min-height:1.4em}
+.small{font-size:.85rem;color:#b8d1c7}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.row>*{flex:1}
+.footer{text-align:center;color:#9ebbb0;font-size:.8rem;padding:18px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:22px;z-index:1000}
+.modal-backdrop[hidden]{display:none}
+.choice-box{width:min(100%,390px);background:#12342e;border:1px solid var(--gold);border-radius:22px;padding:22px;text-align:center;box-shadow:0 18px 60px #0009}
+.choice-box h3{margin:0 0 8px;color:var(--gold);font-size:1.3rem}
+.choice-box p{color:var(--mint);margin:0 0 15px}
+.choice-box button{display:block;width:100%;margin:9px 0;padding:15px}
+.choice-box .close-choice{background:transparent;color:#d7e7df;border:1px solid #52746a}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="logo">🧭</div>
+<h1>ناطق <span style="font-size:.6em">NATIQ</span></h1>
+<p>المعالم تحكي قصتها.<br><span dir="ltr">Discover the UAE, one story at a time.</span></p>
+</header>
 
-export default {
-  async fetch(request, env) {
-    const cors = {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type"
-    };
+<section class="panel">
+<h2>📷 اكتشف معلماً</h2>
+<button class="pick" id="choosePhoto" type="button">📷 تصوير أو اختيار صورة</button>
+<input id="photo" type="file" accept="image/*">
+<input id="cameraPhoto" type="file" accept="image/*" capture="environment">
+<img id="preview" hidden alt="معاينة الصورة المختارة">
+<div class="row">
+<button id="analyze" type="button">حلّل الصورة</button>
+<button class="alt" id="clear" type="button">مسح</button>
+</div>
+<div id="status">اختر صورة لمعْلم للبدء.</div>
+<div id="result"></div>
+</section>
 
-    const reply = (data, status = 200) =>
-      new Response(JSON.stringify(data), {
-        status,
-        headers: {
-          ...cors,
-          "Content-Type": "application/json; charset=utf-8"
-        }
-      });
+<section class="panel">
+<h2>💬 اسأل المرشد</h2>
+<textarea id="question" rows="3" placeholder="اكتب سؤالك عن المعلم أو الإمارات..."></textarea>
+<button id="ask" class="alt" type="button">اسأل ناطق</button>
+</section>
 
-    if (request.method === "OPTIONS") {
-      return new Response(null, { headers: cors });
+<section class="panel">
+<h2>🔊 الاستماع</h2>
+<div class="row">
+<button id="speak" type="button">استمع للشرح</button>
+<button id="stop" class="alt" type="button">إيقاف الصوت</button>
+</div>
+<p class="small">يقرأ ناطق الشرح باللغة العربية باستخدام الصوت المتاح على جهازك.</p>
+</section>
+<div class="footer">NATIQ • Your UAE tourism companion</div>
+</main>
+
+<div class="modal-backdrop" id="photoModal" hidden>
+<div class="choice-box" role="dialog" aria-modal="true" aria-labelledby="photoModalTitle">
+<h3 id="photoModalTitle">كيف تريد إضافة الصورة؟</h3>
+<p>اختر التصوير الآن أو صورة محفوظة على هاتفك</p>
+<button type="button" id="takePhoto">📷 فتح الكاميرا والتصوير</button>
+<button type="button" id="pickGallery" class="alt">🖼️ اختيار صورة من المعرض</button>
+<button type="button" id="closePhotoModal" class="close-choice">إلغاء</button>
+</div>
+</div>
+
+<script>
+const API = "https://natiq-ai.alogt7276.workers.dev";
+let imageBase64 = "";
+let lastAnswer = "";
+
+const photo = document.getElementById("photo");
+const cameraPhoto = document.getElementById("cameraPhoto");
+const preview = document.getElementById("preview");
+const statusBox = document.getElementById("status");
+const resultBox = document.getElementById("result");
+const photoModal = document.getElementById("photoModal");
+const analyzeButton = document.getElementById("analyze");
+const askButton = document.getElementById("ask");
+
+document.getElementById("choosePhoto").onclick = () => {
+  photoModal.hidden = false;
+};
+document.getElementById("closePhotoModal").onclick = () => {
+  photoModal.hidden = true;
+};
+photoModal.addEventListener("click", event => {
+  if (event.target === photoModal) photoModal.hidden = true;
+});
+document.getElementById("takePhoto").onclick = () => {
+  photoModal.hidden = true;
+  cameraPhoto.click();
+};
+document.getElementById("pickGallery").onclick = () => {
+  photoModal.hidden = true;
+  photo.click();
+};
+
+function handleSelectedPhoto(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    statusBox.textContent = "يرجى اختيار ملف صورة.";
+    input.value = "";
+    return;
+  }
+  if (file.size > 12 * 1024 * 1024) {
+    statusBox.textContent = "اختر صورة يقل حجمها عن 12 ميغابايت.";
+    input.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    preview.src = reader.result;
+    preview.hidden = false;
+    imageBase64 = String(reader.result).split(",")[1] || "";
+    statusBox.textContent = "الصورة جاهزة للتحليل.";
+    resultBox.textContent = "";
+    lastAnswer = "";
+  };
+  reader.onerror = () => {
+    statusBox.textContent = "تعذر قراءة الصورة. حاول اختيارها مرة أخرى.";
+  };
+  reader.readAsDataURL(file);
+}
+photo.onchange = () => handleSelectedPhoto(photo);
+cameraPhoto.onchange = () => handleSelectedPhoto(cameraPhoto);
+
+async function requestAI(prompt, includeImage = false) {
+  statusBox.textContent = "ناطق يجهّز الرد باللغة العربية الفصحى…";
+  resultBox.textContent = "";
+  analyzeButton.disabled = true;
+  askButton.disabled = true;
+
+  try {
+    const response = await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        prompt,
+        image: includeImage ? imageBase64 : null
+      })
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error || data.text || "تعذر الاتصال بخدمة ناطق.");
     }
 
-    if (request.method !== "POST") {
-      return reply({ error: "Method not allowed" }, 405);
-    }
+    const answer = data.text || data.answer || data.result || "";
+    if (!answer) throw new Error("لم يصل شرح من الذكاء الاصطناعي.");
 
-    try {
-      if (!env.GEMINI_API_KEY) {
-        return reply({ error: "GEMINI_API_KEY is missing" }, 500);
-      }
+    lastAnswer = answer;
+    resultBox.textContent = answer;
+    statusBox.textContent = "تم إعداد الشرح.";
+  } catch (error) {
+    statusBox.textContent = "تعذر إكمال الطلب.";
+    resultBox.textContent = error.message || "حدث خطأ غير متوقع.";
+  } finally {
+    analyzeButton.disabled = false;
+    askButton.disabled = false;
+  }
+}
 
-      const body = await request.json();
+analyzeButton.onclick = () => {
+  if (!imageBase64) {
+    statusBox.textContent = "اختر صورة أولاً.";
+    return;
+  }
 
-      const action = body.action || "analyze";
-      const question = body.question || "";
-      const context = body.context || "";
-      const mimeType = body.mimeType || body.mime_type || "image/jpeg";
+  requestAI(`
+أنت مرشد سياحي محترف في دولة الإمارات العربية المتحدة.
+حلّل الصورة وتعرّف إلى المعلم الظاهر فيها إن أمكن.
+اكتب شرحاً سياحياً متكاملاً باللغة العربية الفصحى المعاصرة فقط.
+يُمنع استخدام العامية أو أي لهجة محلية.
+تحدث عن اسم المعلم وموقعه وتاريخه وأبرز مميزاته وما يهم الزائر معرفته.
+استخدم جملاً واضحة وطبيعية ومتوسطة الطول ومناسبة للقراءة الصوتية.
+لا تخترع معلومات أو تواريخ أو أرقاماً. إذا لم تتأكد من هوية المعلم فاذكر ذلك ولا تخمّن.
+لا تكتب فقرة باللغة الإنجليزية.
+`, true);
+};
 
-      const systemInstruction = `
-أنت المرشد السياحي الذكي لتطبيق ناطق في دولة الإمارات العربية المتحدة.
+askButton.onclick = () => {
+  const question = document.getElementById("question").value.trim();
+  if (!question) {
+    statusBox.textContent = "اكتب سؤالك أولاً.";
+    return;
+  }
+  if (!lastAnswer) {
+    statusBox.textContent = "حلّل صورة المعلم أولاً حتى أجيب عن أسئلتك بدقة.";
+    return;
+  }
 
-قواعد اللغة والأسلوب الإلزامية:
-1. اكتب جميع إجاباتك باللغة العربية الفصحى المعاصرة فقط.
-2. ممنوع استخدام اللهجات العامية أو اللهجة الإماراتية أو الشامية أو الخليجية.
-3. استخدم لغة عربية سليمة وواضحة وسلسة، مناسبة للقراءة الصوتية.
-4. تجنب الكلمات الأجنبية إلا عند الضرورة، واشرح أسماء المعالم بوضوح.
-5. استخدم جملاً طبيعية متوسطة الطول، وعلامات ترقيم تساعد على القراءة بصوت مريح.
-6. لا تستخدم الرموز التعبيرية أو الاختصارات أو التنسيقات المعقدة.
-7. لا تخترع معلومات تاريخية أو أرقاماً غير مؤكدة.
-8. إذا لم تكن متأكداً من معلومة، فقل ذلك بوضوح.
-9. اجعل أسلوبك ودوداً وراقياً كأنك مرشد سياحي محترف يتحدث إلى الزائر.
-10. حتى إذا كتب المستخدم بالعامية أو بلغة أخرى، أجب باللغة العربية الفصحى.
-
-اسم التطبيق: ناطق.
-`;
-
-      let userPrompt = "";
-
-      if (action === "ask") {
-        userPrompt = `
-أجب عن سؤال الزائر اعتماداً على المعلومات المتاحة عن المعلم.
-
+  requestAI(`
+أنت مرشد ناطق السياحي. أجب عن سؤال الزائر اعتماداً على الشرح السابق.
+اكتب باللغة العربية الفصحى المعاصرة فقط، ولا تستخدم العامية أو أي لهجة محلية.
+اجعل الإجابة واضحة ومفيدة ومناسبة للقراءة الصوتية.
 معلومات المعلم:
-${typeof context === "string" ? context : JSON.stringify(context)}
+${lastAnswer}
 
 سؤال الزائر:
 ${question}
-
-أجب إجابة مفيدة ومباشرة باللغة العربية الفصحى فقط.
-`;
-      } else {
-        userPrompt = `
-حلّل الصورة المرفقة وتعرّف إلى المعلم السياحي الظاهر فيها إن أمكن.
-
-اكتب شرحاً سياحياً متكاملاً باللغة العربية الفصحى فقط، يتضمن:
-- اسم المعلم وموقعه.
-- نبذة عن تاريخه وقصة إنشائه.
-- أبرز مميزاته المعمارية أو الثقافية.
-- معلومات مهمة ومثيرة لاهتمام الزائر.
-- نصائح مفيدة عند زيارته.
-
-اجعل الشرح ممتعاً وواضحاً، وكأنك مرشد سياحي محترف.
-إذا لم تستطع تحديد المعلم بثقة، وضّح ذلك ولا تخمّن.
-
-${body.prompt || ""}
-`;
-      }
-
-      if (body.prompt && action === "ask") {
-        userPrompt += "\n\nتفاصيل إضافية:\n" + body.prompt;
-      }
-
-      const parts = [{ text: userPrompt }];
-
-      if (body.image) {
-        let imageData = body.image;
-
-        if (imageData.startsWith("data:")) {
-          imageData = imageData.split(",")[1];
-        }
-
-        parts.push({
-          inline_data: {
-            mime_type: mimeType,
-            data: imageData
-          }
-        });
-      }
-
-      const response = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=" +
-          encodeURIComponent(env.GEMINI_API_KEY),
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            systemInstruction: {
-              parts: [{ text: systemInstruction }]
-            },
-            contents: [
-              {
-                role: "user",
-                parts
-              }
-            ],
-            generationConfig: {
-              temperature: 0.55,
-              maxOutputTokens: 2500
-            }
-          })
-        }
-      );
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        return reply({
-          error: result.error?.message || "Gemini API error"
-        }, response.status);
-      }
-
-      const text = result.candidates?.[0]?.content?.parts
-        ?.map(part => part.text || "")
-        .join("")
-        .trim();
-
-      if (!text) {
-        return reply({
-          error: "لم يصل رد نصي من الذكاء الاصطناعي"
-        }, 502);
-      }
-
-      return reply({ text });
-
-    } catch (error) {
-      return reply({
-        error: error.message || "Worker error"
-      }, 500);
-    }
-  }
+`);
 };
+
+function chooseArabicVoice() {
+  const voices = speechSynthesis.getVoices();
+  const arabic = voices.filter(voice => /^ar([_-]|$)/i.test(voice.lang));
+  return arabic.find(voice => /google|natural|neural|enhanced/i.test(voice.name))
+    || arabic.find(voice => /ar-SA|ar-AE|ar-001/i.test(voice.lang))
+    || arabic[0]
+    || null;
+}
+
+document.getElementById("speak").onclick = () => {
+  if (!lastAnswer) {
+    statusBox.textContent = "حلّل صورة أو اطرح سؤالاً أولاً.";
+    return;
+  }
+  if (!("speechSynthesis" in window)) {
+    statusBox.textContent = "ميزة القراءة الصوتية غير مدعومة في هذا المتصفح.";
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  // Speak the Arabic answer only; avoid reading any English text if present.
+  const arabicText = lastAnswer
+    .split(/\n\s*(?:English|بالإنجليزية)\s*[:：]/i)[0]
+    .trim();
+
+  const utterance = new SpeechSynthesisUtterance(arabicText);
+  const voice = chooseArabicVoice();
+  utterance.lang = voice ? voice.lang : "ar-SA";
+  if (voice) utterance.voice = voice;
+  utterance.rate = 0.94;
+  utterance.pitch = 1;
+  utterance.volume = 1;
+  speechSynthesis.speak(utterance);
+};
+
+document.getElementById("stop").onclick = () => speechSynthesis.cancel();
+
+document.getElementById("clear").onclick = () => {
+  imageBase64 = "";
+  lastAnswer = "";
+  photo.value = "";
+  cameraPhoto.value = "";
+  preview.hidden = true;
+  preview.removeAttribute("src");
+  resultBox.textContent = "";
+  statusBox.textContent = "اختر صورة لمعْلم للبدء.";
+  document.getElementById("question").value = "";
+  speechSynthesis.cancel();
+};
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
